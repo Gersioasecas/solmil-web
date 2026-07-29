@@ -343,7 +343,9 @@ p{margin:0}a{color:inherit}
 .cap.lit .mk{background:linear-gradient(140deg,var(--amber-lt),var(--amber-dp));transform:rotate(-7deg) scale(1.05)}
 .cap.lit .mk svg{color:#fff}
 .cap h3{font-size:clamp(23px,3.2vw,33px);font-weight:600;color:#6E6479;transition:color .6s var(--e-out)}
-.cap.lit h3{color:var(--ink)} /* la luz direccional del rayo la pinta sol.js (shineTitle) */
+/* Al pasar el rayo, el título solo se PINTA de tinta. Sin sombra proyectada
+   (pedido de Sergio, 2026-07-28: la sección clara va sin sombras, ninguna). */
+.cap.lit h3{color:var(--ink);text-shadow:none}
 .cap p{font-size:clamp(16px,1.7vw,18px);color:var(--ink-2);max-width:54ch;margin-top:16px;font-weight:500;line-height:1.62}
 
 /* ===== CÓMO ===== */

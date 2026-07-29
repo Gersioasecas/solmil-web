@@ -55,21 +55,16 @@
   function wmMax(){return W<600?1.6:2.6;} // más grande al inicio (2.6× escritorio · 1.6× móvil); se reduce a 1× al acoplarse
   if(FULL){ sun.classList.add('rise'); setTimeout(function(){sun.classList.remove('rise');},1200); if(wm)wm.style.transform='scale('+wmMax()+')'; }
 
-  var lx=W*0.5,ly=vh*0.4,lr=0,merged=false,litIdx=-1,curLit=null,curLitH=null,gEl=null;
+  var lx=W*0.5,ly=vh*0.4,lr=0,merged=false,litIdx=-1,curLit=null,gEl=null;
   var rlTX=0,rlTY=0,guiding=false,prevLr=0,stillSmooth=0,spinVel=0,lastFrameT=0,prevSc=0,scrollDir=1,prevMag=null;
   var phase='wait',flingT0=0,flingFrom=null,FLING=1000,flipT0=-1e9,returnT0=0,returnFrom=null;
   function gutterX(){var w=document.querySelector('.caplist');return w?Math.max(14,w.getBoundingClientRect().left-(W<1080?0:50)):W*0.1;}
   function eo(t){return 1-Math.pow(1-t,3);}
-  function clearLit(){ if(curLit){curLit.classList.remove('lit');} if(curLitH){curLitH.style.textShadow='';curLitH.style.color='';} curLit=null;curLitH=null; }
-  function shineTitle(el,k){ // LUZ DIRECCIONAL desde la punta del rayo (izq-arriba): borde cálido + sombra física proyectada, sin glow neón simétrico
-    var r=el.getBoundingClientRect(); var cx=r.left+r.width*0.5, cy=r.top+r.height*0.5;
-    var dx=cx-lx, dy=cy-ly, d=Math.hypot(dx,dy)||1; var nx=dx/d, ny=dy/d; // dirección luz→letra (la sombra cae hacia acá)
-    var shy=ny+0.55, sl=Math.hypot(nx,shy)||1; var ux=nx/sl, uy=shy/sl; // sesgo "un poco desde arriba" → sombra baja
-    var off=6+10*k, blur=4+6*k;
-    var sh=(ux*off).toFixed(1)+'px '+(uy*off).toFixed(1)+'px '+blur.toFixed(1)+'px rgba(26,9,4,'+(0.55*k).toFixed(2)+')'; // sombra física proyectada
-    var sh2=(ux*off*0.45).toFixed(1)+'px '+(uy*off*0.45).toFixed(1)+'px '+(blur*0.4).toFixed(1)+'px rgba(40,16,6,'+(0.4*k).toFixed(2)+')';
-    el.style.color='#241009'; el.style.textShadow=sh+', '+sh2; // SOLO sombras (sin glow amarillo ni borde cálido) — feedback socios 2026-07-22
-  }
+  /* El rayo ya NO proyecta sombra sobre el título (pedido de Sergio, 2026-07-28):
+     al pasar, el título simplemente se pinta de tinta. Todo el efecto vive ahora
+     en CSS (`.cap.lit h3`), así que aquí solo se pone y se quita la clase — cero
+     estilo en línea, cero cálculo de dirección de luz por frame. */
+  function clearLit(){ if(curLit){curLit.classList.remove('lit');} curLit=null; }
 
   function frame(){
     if(!FULL){ hdr.classList.add('docked'); var bb=headerPos();
@@ -100,7 +95,7 @@
     if(phase==='fling'||phase==='guide'){
       var band=vh*0.46,bd=1e9;
       caps.forEach(function(c){var h=c.querySelector('h3');var rr=h.getBoundingClientRect();var cy=rr.top+rr.height/2;
-        if(cy>vh*0.1&&cy<vh*0.84){var dz=Math.abs(cy-band);if(dz<bd){bd=dz;ac={el:c,h:h,y:cy,r:rr};}}});
+        if(cy>vh*0.1&&cy<vh*0.84){var dz=Math.abs(cy-band);if(dz<bd){bd=dz;ac={el:c,y:cy,r:rr};}}});
       gx=ac?Math.max(24,ac.r.left-140):gutterX(); ty2=ac?ac.y-16:vh*0.5; // sin título: ANCLADO a la izquierda, a media altura (balero libre)
       if(ac){ var tcx=ac.r.left+6, tcy=ac.r.top+ac.r.height/2; pr=Math.atan2(tcy-ly,tcx-lx)*180/Math.PI-90; curMag=ac.el; }
       else { // BRÚJULA: el imán es el PUNTO-centro de la SECCIÓN actual (anclado al contenido) → la inclinación de la punta cambia al scrollear y rebota al cambiar de sección
@@ -147,9 +142,7 @@
       if(ac){ gEl=ac.el; } else gEl=null; // el impulso al cambiar de imán se dispara abajo (por curMag)
       if(ac){
         if(curLit && curLit!==ac.el){ clearLit(); }
-        ac.el.classList.add('lit'); curLit=ac.el; curLitH=ac.h;
-        var prox=Math.max(0,1-Math.abs(ac.y-ly)/220);
-        shineTitle(ac.h,0.4+0.6*prox);
+        ac.el.classList.add('lit'); curLit=ac.el;
         var idx=caps.indexOf(ac.el);
         if(idx!==litIdx){litIdx=idx;leaf.classList.remove('spark');void leaf.offsetWidth;leaf.classList.add('spark');}
       }
