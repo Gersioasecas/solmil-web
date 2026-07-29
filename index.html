@@ -140,7 +140,7 @@ l0 -1690 21 -44 c15 -29 37 -54 67 -73 l46 -29 248 0 c224 0 252 2 286 19 46
             <!-- MacBook. En un Mac REAL el notch vive en la barra de menús, no sobre
                  la ventana: por eso la pantalla lleva su barra arriba y el video
                  empieza debajo. Si no, el notch corta las pestañas de la app. -->
-            <article class="dev dev--mac" data-slot="back-left" data-nombre="la Mac">
+            <article class="dev dev--mac" data-ang="240" data-slot="back-left" data-nombre="la Mac">
               <div class="dev-shadow"></div>
               <div class="dev-fit">
                 <div class="device device-macbook-pro device-spacegray">
@@ -161,7 +161,7 @@ l0 -1690 21 -44 c15 -29 37 -54 67 -73 l46 -29 248 0 c224 0 252 2 286 19 46
 
             <!-- iPhone. El video ya trae la Dynamic Island del framebuffer, así que
                  se oculta la del frame para no duplicarla (ver solmil.css). -->
-            <article class="dev dev--phone" data-slot="front" data-nombre="el iPhone">
+            <article class="dev dev--phone" data-ang="0" data-slot="front" data-nombre="el iPhone">
               <div class="dev-shadow"></div>
               <div class="dev-fit">
                 <div class="device device-iphone-14-pro device-spacegray">
@@ -180,7 +180,7 @@ l0 -1690 21 -44 c15 -29 37 -54 67 -73 l46 -29 248 0 c224 0 252 2 286 19 46
 
             <!-- iPad. devices.css solo lo trae vertical: se gira el chasis y se
                  CONTRA-gira el video, que está grabado en horizontal. -->
-            <article class="dev dev--pad" data-slot="back-right" data-nombre="el iPad">
+            <article class="dev dev--pad" data-ang="120" data-slot="back-right" data-nombre="el iPad">
               <div class="dev-shadow"></div>
               <div class="dev-fit">
                 <div class="device device-ipad-pro device-spacegray">
@@ -255,13 +255,13 @@ l0 -1690 21 -44 c15 -29 37 -54 67 -73 l46 -29 248 0 c224 0 252 2 286 19 46
     <span class="eyebrow reveal">Con quienes trabajamos</span>
     <h2 class="reveal" data-d="1" id="clientes-t">Negocios que ya lo están viviendo.</h2>
     <div class="logos">
-      <figure class="cliente cliente--ancho reveal" data-d="1">
+      <figure data-marca="hatver" class="cliente reveal" data-d="1">
         <span class="cl-circulo"><img src="assets/clientes/hatver-blanco.png" alt="HATVER" loading="lazy"></span>
       </figure>
-      <figure class="cliente cliente--ancho reveal" data-d="2">
+      <figure data-marca="eula" class="cliente reveal" data-d="2">
         <span class="cl-circulo"><img src="assets/clientes/eula-blanco.png" alt="eula" loading="lazy"></span>
       </figure>
-      <figure class="cliente cliente--alto reveal" data-d="3">
+      <figure data-marca="riverside" class="cliente reveal" data-d="3">
         <span class="cl-circulo"><img src="assets/clientes/riverside.svg" alt="Riverside" loading="lazy"></span>
       </figure>
     </div>

@@ -138,41 +138,100 @@ p{margin:0}a{color:inherit}
   animation:rig-in .9s var(--e-out) .5s forwards}
 @keyframes rig-in{to{opacity:1;transform:none}}
 
-.rig{--persp:1500px;--u:clamp(140px,17vw,238px);
-  --dur:1000ms;--dur-fade:760ms;--dur-blur:700ms;
+/* UN SOLO RELOJ para todo el movimiento. Antes cada propiedad iba por su lado
+   (transform 1000 ms simétrica · opacidad 760 ms desacelerada · blur 700 ms):
+   con el transform teletransportando no se notaba, pero en cuanto el
+   dispositivo VIAJA de verdad, llegaba a opacidad plena y a foco 240-300 ms
+   antes de llegar a su sitio — es decir, terminaba de "aparecer" a media
+   trayectoria. Misma duración y misma curva para las cuatro. */
+/* ══════════════════════════════════════════════════════════════════════════
+   LA TORNAMESA
+   Antes cada posición se escribía a mano (--x/--z por slot) y el navegador
+   interpolaba en LÍNEA RECTA entre ellas: los tres se cruzaban amontonados por
+   el centro. Ahora los tres viven clavados en el borde de una circunferencia,
+   a 120° uno de otro, y lo que gira es EL ESCENARIO. Cada uno describe su arco
+   solo, sin que nadie le calcule la trayectoria — que es literalmente cómo
+   funciona un carrusel.
+
+   La geometría se deriva de dos números y nada más:
+     --u   semi-ancho aparente de la formación (lo que ya se ajustaba por
+           tamaño de pantalla)
+     --zf  profundidad del que está al frente
+   El radio sale de que el de atrás se ve a ±u: u = R·sin(120°) → R = u/0.866.
+   Y el centro del círculo se corre a --zc para que el frontal caiga justo en
+   --zf, o sea que el protagonista queda EXACTAMENTE donde estaba antes.
+   ══════════════════════════════════════════════════════════════════════════ */
+/* ⚠️ EL RADIO ES EXACTAMENTE `--u`, y esto NO es una aproximación cómoda.
+   Con tres puestos a 120°, el punto MÁS ANCHO del vuelo está a |x| = r, pero en
+   reposo los de atrás se quedan a r·sen(120°) = 0.866·r. Es decir: el barrido
+   siempre se abre un 15 % más que donde descansan. Con r = u/0.866 (que sería
+   "conservar la formación igual que antes") el bulto se comía el borde y los
+   aparatos se cortaban contra `.hero{overflow:hidden}` — medido: −60 px a
+   1280, −31 px a 960, −26 px a 390.
+   Haciendo r = u, el punto más ancho del arco cae JUSTO donde los aparatos
+   descansaban antes: el carrusel no ocupa ni un píxel más de ancho que la
+   versión que ya estaba aprobada, y deja de recortarse en todos los anchos.
+   El precio es que en reposo la formación queda un 13 % más junta.
+   `--kz` estira la órbita SOLO en profundidad, sin tocar el ancho: es lo que
+   permite que en móvil los de atrás sigan bien recesados con un radio chico. */
+.rig{--persp:1500px;--u:clamp(150px,15vw,238px);--zf:150px;
+  --r:var(--u);
+  --kz:1;
+  --cz:calc(var(--zf) - var(--kz) * var(--r));   /* centro del círculo */
+  --spin:0deg;                            /* lo mueve rig.js: −120° por paso */
+  --dur:1000ms;--dur-fade:var(--dur);--dur-blur:var(--dur);
   position:absolute;inset:0;perspective:var(--persp);
   perspective-origin:50% 40%}   /* el knob del "visto desde arriba", gratis */
 
-.rig-stage{position:absolute;inset:0;display:grid;place-items:center;transform-style:preserve-3d}
+.rig-stage{position:absolute;inset:0;display:grid;place-items:center;
+  transform-style:preserve-3d}
 
-/* El SLOT da posición/profundidad/opacidad/blur/orden.
-   El DISPOSITIVO da su ancho y su proporción: un Mac ES más ancho que un
-   teléfono, y disimularlo sería la mentira. */
+/* ⚠️ TODA la mecánica del arco vive en ESTA lista, y el que sea UNA sola lista
+   es justo lo que la hace correcta. Se lee de izquierda a derecha:
+     translate3d(0,y,cz)  planta el origen en el CENTRO del círculo
+     rotateY(ang)         apunta hacia el puesto que le toca
+     translateZ(r)        sale al borde — AQUÍ nace el arco: al interpolar `ang`
+                          el punto recorre la circunferencia, no la cuerda.
+                          Es geometría, no easing.
+     rotateY(-ang)        BILLBOARD: lo devuelve paralelo al horizonte, como
+                          Sergio pidió (nada de "caídos hacia el centro").
+     scale(s)             dirección de arte, ya en el marco del propio aparato.
+   ⛔ NO separar la rotación en el escenario y la contra-rotación en el hijo:
+      serían DOS transiciones independientes y basta un cuadro de desfase para
+      que los aparatos se inclinen 4° (medido; 5 cuadros → 20°). Dentro de una
+      sola lista es el MISMO número interpolado con el signo cambiado, así que
+      la cancelación es exacta por construcción.
+   ⛔ Tampoco partirlo en dos elementos anidados para "curvar con dos easings":
+      `--o:.22` hace que el subárbol se aplane y el translateZ del hijo deja de
+      existir en 3D.
+   ⛔ Sin z-index a propósito: dentro de un preserve-3d Chrome ordena por
+      profundidad real (medido). El aparato que había aquí —--zi y dos keyframes
+      de relevo— estaba inerte, y encima le faltaba el tercer tramo del ciclo. */
 .dev{grid-area:1/1;
-  transform:translate3d(var(--x),var(--y),var(--z)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--s));
-  opacity:var(--o);z-index:var(--zi);
-  transition:transform var(--dur) var(--e-io),opacity var(--dur-fade) var(--e-out);
+  --ang:calc(var(--a0) + var(--spin,0deg));
+  transform:
+    translate3d(0px,var(--y,0px),var(--cz))
+    scaleZ(var(--kz))
+    rotateY(var(--ang)) translateZ(var(--r)) rotateY(calc(-1 * var(--ang)))
+    scaleZ(calc(1 / var(--kz)))
+    scale(var(--s,1));
+  opacity:var(--o);
+  transition:transform var(--dur) var(--e-io),opacity var(--dur-fade) var(--e-io);
   will-change:transform,opacity;transform-style:flat}
 
-/* El frontal manda: de frente y grande. Los de atrás quedan PARALELOS AL
-   HORIZONTE (rx y ry en 0) — con rotación se veían "caídos hacia el centro",
-   que fue justo lo que Sergio marcó. La profundidad la dan el translateZ, la
-   escala y la opacidad, no la inclinación.
-   Y van CENTRADOS verticalmente con el protagonista (--y igual), no arriba. */
-.dev[data-slot="front"]{--x:0px;--y:0px;--z:150px;--rx:0deg;--ry:0deg;--s:1;
-  --o:1;--b:0px;--zi:30;--shadow:.50;--shadow-w:.80}
-.dev[data-slot="back-left"]{--x:calc(var(--u) * -1);--y:0px;--z:-210px;--rx:0deg;--ry:0deg;--s:.94;
-  --o:.22;--b:1.1px;--zi:20;--shadow:.18;--shadow-w:.62}
-.dev[data-slot="back-right"]{--x:var(--u);--y:0px;--z:-210px;--rx:0deg;--ry:0deg;--s:.94;
-  --o:.22;--b:1.1px;--zi:10;--shadow:.18;--shadow-w:.62}
+/* Puesto BASE de cada aparato en la circunferencia. 0° es el frente.
+   ⛔ Deben corresponder al data-slot INICIAL del index.html (mac=back-left,
+      phone=front, pad=back-right): si se reordenan los <article>, hay que
+      reordenar esto o la formación arranca revuelta. */
+.dev[data-ang="0"]  {--a0:0deg}
+.dev[data-ang="120"]{--a0:120deg}
+.dev[data-ang="240"]{--a0:240deg}
 
-/* Relevo de profundidad a mitad del vuelo. Con KEYFRAME, nunca con setTimeout:
-   el timer deriva hasta 27 ms = 2 frames con el orden invertido, y en el cruce
-   eso es un corte visible. ⚠️ el 50 % está casado con la SIMETRÍA de --e-io. */
-.rig[data-cycling] .dev[data-slot="front"]{animation:zi-take var(--dur) step-end}
-.rig[data-cycling] .dev[data-slot="back-left"]{animation:zi-yield var(--dur) step-end}
-@keyframes zi-take{0%{z-index:20}50%,100%{z-index:30}}
-@keyframes zi-yield{0%{z-index:30}50%,100%{z-index:20}}
+/* El SLOT ya solo dice QUIÉN manda —tamaño, velo y foco—, no dónde está.
+   La posición la da el ángulo; esto es dirección de arte. */
+.dev[data-slot="front"]     {--y:0px;--s:1;  --o:1;  --b:0px;  --shadow:.50;--shadow-w:.80}
+.dev[data-slot="back-left"] {--y:0px;--s:.94;--o:.22;--b:1.1px;--shadow:.18;--shadow-w:.62}
+.dev[data-slot="back-right"]{--y:0px;--s:.94;--o:.22;--b:1.1px;--shadow:.18;--shadow-w:.62}
 
 /* Chasis: los tres heredan la misma terna del mockup original — gradiente
    ciruela→noche, filo marfil de 1px y bisel interior. Es lo que los hace familia. */
@@ -180,9 +239,9 @@ p{margin:0}a{color:inherit}
    en un contenedor: `filter` aplana cualquier preserve-3d del subárbol, y el
    MacBook necesita el suyo intacto para la bisagra. */
 .dev--phone .device,.dev--pad .device{filter:blur(var(--b));
-  transition:filter var(--dur-blur) var(--e-out)}
+  transition:filter var(--dur-blur) var(--e-io)}
 .dev--mac .device-frame,.dev--mac .device-power{filter:blur(var(--b));
-  transition:filter var(--dur-blur) var(--e-out)}
+  transition:filter var(--dur-blur) var(--e-io)}
 
 /* ══ AJUSTE DE LOS FRAMES DE devices.css (MIT) ══
    devices.css trae tamaños FIJOS en px (iPhone 428×868, iPad 560×778,
@@ -242,12 +301,6 @@ p{margin:0}a{color:inherit}
 .dev--mac .mac-video{flex:1 1 auto;width:100%;min-height:0;object-fit:cover;
   object-position:top center;display:block;background:#0b0510}
 
-/* Recesión atmosférica de los traseros: un poco de desenfoque + EL VELO.
-   El blur va en el CHASIS y no en un contenedor porque `filter` aplana
-   cualquier preserve-3d del subárbol. */
-.dev--phone .device,.dev--pad .device,.dev--mac .device{filter:blur(var(--b));
-  transition:filter var(--dur-blur) var(--e-out)}
-
 /* ══ EL VELO ══ Una lámina del color del fondo entre el protagonista y los que
    esperan detrás. Se intuye que hay más dispositivos —basta para entender de un
    vistazo que el sistema corre en cualquiera— sin que compitan con el del
@@ -260,9 +313,11 @@ p{margin:0}a{color:inherit}
    RECUADRO visible alrededor del dispositivo (lo cazó Sergio).
    La misma sensación —"tras un cristal del color del fondo"— se consigue bajando
    la opacidad del propio dispositivo: el fondo se transparenta a través de él,
-   con su forma exacta y sin bordes. Matemáticamente equivale a un velo del 85 %. */
-.dev{opacity:var(--o,1);transition:opacity var(--dur-fade) var(--e-out)}
-.dev[data-slot="front"]{--o:1}
+   con su forma exacta y sin bordes. Matemáticamente equivale a un velo del 85 %.
+   ⛔ Aquí NO va ninguna `transition`: esta regla tiene la misma especificidad que
+   la de arriba y le pisaba la del `transform`, dejando el carrusel sin animación
+   de posición (se leía como "aparece y desaparece"). La opacidad ya viaja en la
+   transición única de `.dev`. */
 
 /* El reflejo del marco ya lo trae devices.css (box-shadow inset); el nuestro se retiró. */
 
@@ -272,11 +327,11 @@ p{margin:0}a{color:inherit}
   translate:-50% 0;scale:var(--shadow-w) 1;
   background:radial-gradient(ellipse at center,#000,rgba(0,0,0,0) 70%);
   opacity:var(--shadow);pointer-events:none;
-  transition:scale var(--dur) var(--e-io),opacity var(--dur-fade) var(--e-out)}
+  transition:scale var(--dur) var(--e-io),opacity var(--dur-fade) var(--e-io)}
 
 /* Sin [data-ready] no hay transiciones: evita que el primer reparto de slots
    se anime desde un estado sin definir. */
-.rig:not([data-ready]) .dev,.rig:not([data-ready]) .dev-fit,
+.rig:not([data-ready]) .dev,
 .rig:not([data-ready]) .dev-shadow,.rig:not([data-ready]) .device,
 .rig:not([data-ready]) .device-frame{transition:none!important}
 
@@ -302,6 +357,10 @@ p{margin:0}a{color:inherit}
 .dev[data-slot="back-left"],.dev[data-slot="back-right"]{cursor:grab}
 /* mientras se arrastra, la escena acompaña al dedo — sin eso el gesto no se
    siente conectado y parece que la página se trabó */
+/* ⚠️ Esta regla y la de arriba tienen la MISMA especificidad, así que ésta gana
+   y define el transform del escenario ENTERO. El arrastre es lo único que va
+   aquí — la órbita vive en `.dev`. Si algún día hiciera falta añadirle algo al
+   escenario, va EN ESTA regla, no en la otra. */
 .rig-stage{transform:translate3d(var(--drag,0px),0,0);
   transition:transform .42s var(--e-out)}
 .rig[data-arrastrando] .rig-stage{transition:none}
@@ -399,11 +458,15 @@ footer .tg{color:var(--amber-dp);font-weight:600}
      wordmark, y con 73 el sol se metía encima de las letras (medido: se pisaban
      entre x 157–191). Con 18 nace a y≈138, justo debajo. */
   [data-sun-anchor]{width:150px;height:326px;--sun-rise:18px;--sun-top:none}
-  .rig{--persp:1150px;--u:clamp(70px,13vw,108px);perspective-origin:50% 46%}
-  .rig{--kp:.40;--kt:.34;--km:.40}
-  .dev[data-slot="front"]{--y:20px;--z:80px;--rx:3deg;--s:1;--zi:30}
-  .dev[data-slot="back-left"]{--y:-26px;--z:-180px;--rx:5deg;--ry:13deg;--s:.9;--o:1;--b:1.4px;--zi:20;--glare:.18}
-  .dev[data-slot="back-right"]{--y:-26px;--z:-180px;--rx:5deg;--ry:-13deg;--s:.9;--o:1;--b:1.4px;--zi:10;--glare:.18}
+  .rig{--persp:1150px;--u:clamp(50px,12vw,108px);perspective-origin:50% 46%}
+  .rig{--kp:.39;--kt:.33;--km:.34}
+  /* En móvil el frente se acerca menos (--zf) y la formación es más estrecha
+     (--u): el radio del carrusel se deriva solo de esos dos. Los de atrás van
+     OPACOS aquí a propósito — a este tamaño el velo del 22 % los borraba. */
+  .rig{--zf:80px;--kz:2.1}
+  .dev[data-slot="front"]{--y:20px;--s:1}
+  .dev[data-slot="back-left"],
+  .dev[data-slot="back-right"]{--y:-26px;--s:.9;--o:1;--b:1.4px}
   /* el rig llega hasta donde arranca el copy: el botón se anclaba encima del eyebrow */
   .rig-ctrl{right:6px;bottom:12px}
   .rig-toggle{font-size:9.5px;padding:5px 10px}
@@ -411,10 +474,10 @@ footer .tg{color:var(--amber-dp);font-weight:600}
 /* Entre 900 y 1280 la columna de la visual se estrecha y la formación se comía
    el borde derecho contra `.hero{overflow:hidden}` (visto en QA a 1024×768).
    Se encoge el triángulo y los dispositivos, no se recorta. */
-@media (min-width:901px) and (max-width:1279px){
-  .rig{--u:clamp(112px,13vw,150px)}
+@media (min-width:901px) and (max-width:1439px){
+  .rig{--u:clamp(96px,10.6vw,168px);--kz:1.7}
   .rig{--kp:.50;--kt:.45;--km:.52}
-  .dev[data-slot="back-left"],.dev[data-slot="back-right"]{--y:-84px;--z:-230px;--s:.8}
+  .dev[data-slot="back-left"],.dev[data-slot="back-right"]{--y:-84px;--s:.8}
   .dev[data-slot="front"]{--y:20px}
 }
 /* Móvil chico: fuera el blur — es lo más caro que existe en una GPU móvil
@@ -423,7 +486,7 @@ footer .tg{color:var(--amber-dp);font-weight:600}
   .rig{--dur:900ms}
   .rig-ctrl{right:6px;bottom:10px;gap:6px}
   .rig-toggle{font-size:9px;padding:5px 9px}
-  .dev[data-slot="back-left"],.dev[data-slot="back-right"]{--b:0px;--velo:.88}
+  .dev[data-slot="back-left"],.dev[data-slot="back-right"]{--b:0px}
 }
 @media (max-width:700px){ .nav a:not(.cta){display:none} #leaf{display:none} }
 @media (max-width:520px){ .cap{grid-template-columns:1fr}.cap .mk{display:none} }
@@ -435,12 +498,7 @@ footer .tg{color:var(--amber-dp);font-weight:600}
      ⛔ `.dev` NO puede entrar: `transform:none!important` le borraría la
      colocación 3D y la formación colapsaría a tres tarjetas apiladas. */
   .reveal,.hero-copy>*,.cue,.phone,.rig-frame{opacity:1!important;transform:none!important;animation:none!important}
-  .dev,.dev-fit,.dev-shadow,.device,.device-frame{transition:none!important}
-  /* Sin ciclo, el Mac nunca llegaría al frente: quedaría cerrado y con la
-     pantalla apagada PARA SIEMPRE. Aquí se entrega ya abierto y encendido. */
-  .dev--mac .device-frame{--lid:2deg;transition:none!important}
-  .dev--mac .dev-fit{--mac-tilt:0deg;transition:none!important}
-  .dev--mac .device-frame::before{opacity:0;transition:none!important}
+  .dev,.dev-shadow,.device,.device-frame{transition:none!important}
   .cap h3{color:var(--ink)}.cap .mk{background:linear-gradient(140deg,var(--amber-lt),var(--amber-dp))}.cap .mk svg{color:#fff}
 }
 
@@ -460,13 +518,37 @@ footer .tg{color:var(--amber-dp);font-weight:600}
    ⚠️ La imagen ocupa el cuadro COMPLETO (width y height al 100% + contain): con
    `width:auto` cada logo tomaba una altura distinta según su proporción y las
    cuatro marcas quedaban a alturas diferentes. */
-.cl-circulo{width:100%;aspect-ratio:1;display:grid;place-items:center;
+/* ⚠️ La imagen va ABSOLUTA dentro del hueco, y eso no es capricho: el SVG de
+   Riverside es el único con proporción intrínseca VERTICAL, y como ítem de
+   grid su tamaño mínimo automático estiraba la caja a 164×204 en vez de
+   164×164 — el logo colgaba fuera de la línea de los otros dos.
+   Medido: ni `min-height:0` ni `contain:size` lo evitan (el primero no vence al
+   mínimo automático del ítem; el segundo cuadra el contenedor pero deja que la
+   imagen se desborde igual). Sacarla del flujo con `inset:0` sí lo fija: su
+   bloque contenedor pasa a ser el hueco cuadrado, exacto. */
+.cl-circulo{width:100%;aspect-ratio:1;position:relative;
   transition:transform .5s var(--e-out)}
-.cl-circulo img{width:100%;height:100%;object-fit:contain;display:block}
-/* Compensación ÓPTICA: un logo ancho y bajo (HATVER, eula) llena el cuadro con
-   menos "peso" visual que uno cuadrado (SENUSA). Se iguala a ojo, no por número. */
-.cliente--ancho .cl-circulo img{padding:4% 0;box-sizing:border-box}
-.cliente--alto .cl-circulo img{padding:9%;box-sizing:border-box}
+
+/* EQUILIBRIO ÓPTICO, marca por marca.
+   Igualar la CAJA no sirve: los tres logos son de naturalezas distintas —
+   HATVER es un emblema ancho con dos líneas, eula es una palabra suelta
+   recortada al borde de las letras, y Riverside es una marca vertical de línea
+   fina sobre un wordmark espaciado. Con la caja igualada, eula pintaba el
+   cuádruple de tinta que Riverside y se comía la fila (lo cazó Sergio).
+   ⛔ Tampoco sirve igualar el ÁREA DE TINTA: probado y descartado, porque
+   infla los logos de trazo fino — Riverside acababa siendo el más grande de
+   los tres. Lo que sí funciona es igualar el TAMAÑO APARENTE, que para formas
+   de proporciones distintas es la media geométrica de su caja de tinta.
+   Los factores salieron de comparar cuatro variantes en pantalla y elegir. */
+.cl-circulo img{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:contain;display:block;
+  transform:scale(var(--k,1));transform-origin:50% 50%}
+.cliente[data-marca="hatver"]   {--k:.87}
+.cliente[data-marca="eula"]     {--k:.75}
+.cliente[data-marca="riverside"]{--k:.99}
+/* Se probaron tres alturas para Riverside (−3 %, 0, +4 %) y gana el 0: con la
+   caja ya cuadrada, los tres bajantes —"S.A. de C.V.", "RECETAS QUE REÚNEN" y
+   "CHACHALACAS"— caen solos a la misma altura. Cualquier empujón los desalinea. */
 .cliente figcaption{font-family:var(--body);font-size:clamp(13px,1.4vw,15px);font-weight:700;
   letter-spacing:.02em;color:var(--ivory-1)}
 @media (hover:hover) and (pointer:fine){.cliente:hover .cl-circulo{transform:translateY(-4px) scale(1.04)}}

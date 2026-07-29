@@ -8,9 +8,15 @@
    y el de ATRÁS-DERECHA pasa AL FRENTE. Con el array en este orden, avanzar es
    simplemente (i+1) % 3.
 
-   JS solo intercambia `data-slot`. TODA la geometría (posición, profundidad,
-   rotación, escala, opacidad, blur, orden) vive en CSS como custom properties.
-   Un atributo por dispositivo y cero estilos inline.
+   ES UNA TORNAMESA. Cada aparato está clavado a su puesto del círculo
+   (`data-ang` en el marcado, 0° / 120° / 240°) y no se mueve nunca por su
+   cuenta: lo único que hace este archivo es girar la rueda entera sumando
+   −120° a `--spin`. De ahí sale el arco, sin calcular ni una trayectoria.
+   `data-slot` sobrevive solo para decir QUIÉN manda —tamaño, velo, foco—, ya
+   no dónde está.
+
+   TODA la geometría vive en CSS como custom properties. De aquí salen dos
+   escrituras y nada más: `--spin` en el rig y `data-slot` en cada aparato.
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -37,6 +43,7 @@
 
     var timer = null, onScreen = false, pausadoPorUsuario = false;
     var muerto = false, cargado = false;
+    var grados = 0;              // giro acumulado del escenario, en grados
 
     function reducido() { return mqReduce.matches; }
     function puedeCorrer() {
@@ -79,16 +86,24 @@
       });
     }
 
-    /* Un paso = un cambio de atributo por dispositivo. Nada más.
-       · La geometría la interpola CSS (transition sobre transform).
-       · El relevo de z-index lo hace CSS con un keyframe de un escalón,
-         disparado por el propio cambio de data-slot.
+    /* Un paso = girar la rueda 120° y repartir los slots. Nada más.
+       · El arco lo produce la geometría del CSS al interpolar el ángulo.
+       · El orden de quién tapa a quién lo resuelve la profundidad real dentro
+         del preserve-3d; no hay z-index que mantener.
        Al entrar al frente el clip vuelve a empezar: cada protagonista cuenta
        su historia COMPLETA dentro de su turno de 15 s.
        `giro` = +1 avanza (el del frente se va atrás-izquierda), −1 retrocede. */
     function paso(giro) {
       var d = giro === -1 ? -1 : 1;
-      rig.setAttribute('data-cycling', '');
+
+      /* EL GIRO DEL ESCENARIO es lo único que mueve a los dispositivos: cada
+         uno está clavado a su ángulo del círculo y describe su arco solo.
+         Se ACUMULA y nunca se normaliza a 0-360: si se envolviera, el escenario
+         desharía media vuelta para "volver" a 0° y se vería el carrusel girando
+         al revés justo en ese paso. */
+      grados -= d * 120;
+      rig.style.setProperty('--spin', grados + 'deg');
+
       for (var i = 0; i < devs.length; i++) {
         idx[i] = (idx[i] + d + SLOTS.length) % SLOTS.length;
         devs[i].dataset.slot = SLOTS[idx[i]];
@@ -101,13 +116,18 @@
       marcarPuntos();
     }
 
-    /* Trae AL FRENTE el dispositivo `destino` por el camino más corto. */
+    /* Trae AL FRENTE el dispositivo `destino`, SIEMPRE en UN SOLO paso.
+       Antes esto encadenaba hasta dos `paso(1)` en el mismo tick: el navegador
+       solo veía el `data-slot` final, así que los otros dos dispositivos se
+       saltaban una posición de golpe. Con el movimiento ya animado, eso serían
+       dos trayectorias absurdas de un segundo. Como solo hay 3 posiciones, el
+       que espera a la izquierda llega al frente retrocediendo y el de la
+       derecha avanzando — nunca hace falta más de un paso. */
     function irA(destino) {
       if (destino < 0 || destino >= devs.length) return;
-      var vueltas = 0;
-      while (SLOTS[idx[destino]] !== 'front' && vueltas < SLOTS.length) {
-        paso(1); vueltas++;
-      }
+      var pos = idx[destino];
+      if (pos === 0) return;                 // ya está al frente
+      paso(pos === 1 ? -1 : 1);              // 1 = back-left → retrocede · 2 = back-right → avanza
     }
 
     /* Un toque del usuario NO corta la reproducción: solo reinicia la cuenta
@@ -217,6 +237,11 @@
       if (e.target.closest('.rig-ctrl')) return;   // los controles se manejan solos
       xInicio = e.clientX; yInicio = e.clientY;
       arrastrando = false; decidido = false;
+      /* Sin captura, sacar el dedo del rig antes del umbral cancelaba el gesto
+         — trivial en móvil, donde el rig ocupa casi todo el ancho. Con las
+         transiciones vivas eso se lee como un tirón de vuelta, no como un
+         gesto abortado. */
+      try { rig.setPointerCapture(e.pointerId); } catch (err) {}
     });
 
     on(rig, 'pointermove', function (e) {
@@ -241,14 +266,18 @@
       }
     });
 
-    function finArrastre() {
+    function finArrastre(e) {
       xInicio = null;
       soltarEscena();
+      if (e && e.pointerId != null) {
+        try { rig.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
       setTimeout(function () { arrastrando = false; }, 0);
     }
     on(rig, 'pointerup', finArrastre);
     on(rig, 'pointercancel', finArrastre);
-    on(rig, 'pointerleave', finArrastre);
+    /* `pointerleave` ya no hace falta: con la captura el puntero no "sale"
+       del rig a media pasada. */
 
     // Los que esperan atrás son enfocables; el del frente no es un botón.
     function refrescarFoco() {
@@ -280,10 +309,17 @@
     if (reducido()) videos.forEach(function (v) { v.pause(); });
 
     return {
+      /* Re-arme ligero al volver del bfcache (botón atrás). NO reconstruye
+         nada: la página vuelve intacta, solo hay que re-encender el reloj y
+         los videos, que el navegador congeló. */
+      revivir: function () {
+        if (muerto) return;
+        rig.setAttribute('data-ready', '');
+        sincronizarMedia();
+        if (puedeCorrer()) agendar(); else parar();
+      },
       destruir: function () {
-        muerto = true; parar();
-        rig.removeAttribute('data-cycling');
-        io.disconnect();
+        muerto = true; parar();        io.disconnect();
         document.removeEventListener('visibilitychange', alCambiarVisibilidad);
         mqReduce.removeEventListener('change', alCambiarReduce);
         mqSmall.removeEventListener('change', alCambiarTamano);
@@ -298,9 +334,17 @@
 
   var rigs = Array.prototype.slice.call(document.querySelectorAll('.rig'))
                .map(crear).filter(Boolean);
+  /* ⚠️ `pagehide` NO significa "la página se cierra": también se dispara al
+     entrar al bfcache, que es lo que pasa al navegar a otra página del sitio.
+     Con `{once:true}` el rig se destruía ahí y NADA lo reconstruía: volver con
+     el botón atrás dejaba el héroe congelado para siempre, sin transiciones y
+     sin rotar. Solo se destruye cuando la página se va de verdad. */
   if (rigs.length) {
-    addEventListener('pagehide', function () {
-      rigs.forEach(function (r) { r.destruir(); });
-    }, { once: true });
+    addEventListener('pagehide', function (e) {
+      if (!e.persisted) rigs.forEach(function (r) { r.destruir(); });
+    });
+    addEventListener('pageshow', function (e) {
+      if (e.persisted) rigs.forEach(function (r) { r.revivir(); });
+    });
   }
 })();
