@@ -318,14 +318,14 @@ l0 -1690 21 -44 c15 -29 37 -54 67 -73 l46 -29 248 0 c224 0 252 2 286 19 46
     <h2 class="reveal">Hablemos de tu negocio.</h2>
     <p class="reveal" data-d="1">Cuéntanos qué proceso te consume más tiempo. Te respondemos con una propuesta concreta, sin compromiso.</p>
 
-    <!-- ⚠️ FALTA LA LLAVE. Se saca gratis en web3forms.com dando de alta
-         info@solmil.com.mx, y se pega en el value de access_key. Ver
-         docs/FORMULARIO.md.
-         Mientras siga el texto de ejemplo, js/form.js NI INTENTA el envío:
-         muestra un aviso con el correo. Antes el POST nativo sacaba a la
-         persona del sitio y la dejaba en una pantalla de Cloudflare. -->
+    <!-- La `access_key` NO es un secreto: por diseño va en el HTML de una
+         página pública. Identifica el buzón de destino, no autoriza nada.
+         El envío lo hace js/form.js por fetch: la persona NUNCA sale del
+         sitio. Con un POST nativo aterrizaba en una pantalla de Cloudflare
+         de api.web3forms.com y no llegaba nunca a gracias.html.
+         Panel: web3forms.com · destino: info@solmil.com.mx -->
     <form class="form reveal" data-d="2" action="https://api.web3forms.com/submit" method="POST">
-      <input type="hidden" name="access_key" value="PEGA-AQUI-TU-LLAVE-DE-WEB3FORMS">
+      <input type="hidden" name="access_key" value="a0bf4403-dec9-443f-9c2a-ede5b00706cb">
       <input type="hidden" name="subject" value="Nuevo mensaje desde solmil.com.mx">
       <input type="hidden" name="from_name" value="Web de SOLMIL">
       <input type="hidden" name="redirect" value="https://solmil.com.mx/gracias.html">
