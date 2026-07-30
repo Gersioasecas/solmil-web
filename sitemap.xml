@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemap.org/schemas/sitemap/0.9">
-  <url><loc>https://solmil.com.mx/</loc><lastmod>2026-07-28</lastmod><priority>1.0</priority></url>
+<!-- ⚠️ El espacio de nombres es sitemapS.org, EN PLURAL. Con `sitemap.org`
+     (singular) Google rechaza el archivo entero y no dice por qué. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://solmil.com.mx/</loc><lastmod>2026-07-29</lastmod><priority>1.0</priority></url>
 </urlset>

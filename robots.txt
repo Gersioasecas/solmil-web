@@ -1,10 +1,4 @@
-# ⚠️ MODO PREVIEW — el sitio está publicado pero OCULTO para buscadores
-# mientras se termina de pulir. PARA LANZAR: borra la línea "Disallow: /"
-# y descomenta el Sitemap.
 User-agent: *
-Disallow: /
+Allow: /
 
-# Al lanzar, esto es lo que debe quedar:
-# User-agent: *
-# Allow: /
-# Sitemap: https://solmil.com.mx/sitemap.xml
+Sitemap: https://solmil.com.mx/sitemap.xml

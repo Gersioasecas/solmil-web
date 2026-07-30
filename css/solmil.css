@@ -96,7 +96,13 @@ p{margin:0}a{color:inherit}
    DETRÁS del texto —que es donde deben estar, al fondo— y el del frente puede
    invadir por delante sin que el texto lo tape. */
 .hero-copy{max-width:600px;position:relative;z-index:25}
-.hero h1{font-size:clamp(40px,6.4vw,80px);font-weight:500;margin:24px 0 0;color:var(--ivory);letter-spacing:-.025em}
+/* `text-wrap:balance` reparte las palabras para que las líneas queden de largo
+   parecido, en vez de dejar una línea corta suelta ("negocio," sola). El
+   navegador lo calcula; a mano habría que meter <br> y se rompería en cuanto
+   cambie el ancho o el texto. Donde no exista, cae al corte normal. */
+.hero h1{font-size:clamp(40px,6.4vw,80px);font-weight:500;margin:24px 0 0;color:var(--ivory);letter-spacing:-.025em;
+  text-wrap:balance}
+.hero .lead,.caps .head h2,.how .head h2,.social h2,.mision h2{text-wrap:pretty}
 .hero .lead{font-size:clamp(17px,1.5vw,20px);color:var(--ivory-2);max-width:46ch;margin:28px 0 0;font-weight:500;line-height:1.6}
 .hero .clarify{font-size:15px;color:var(--ivory-2);max-width:42ch;margin:16px 0 0;font-weight:600}
 .hero .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}
@@ -683,3 +689,11 @@ footer .tg{color:var(--amber-dp);font-weight:600}
 .aviso b{color:var(--ivory-2);font-weight:700}
 .aviso a{color:var(--amber);text-decoration:none;border-bottom:1px solid rgba(245,167,51,.3)}
 @media (max-width:640px){.form-fila{grid-template-columns:1fr}}
+
+/* Aviso del formulario. Lo inyecta js/form.js — no vive en el HTML para que,
+   si el JS no corre, no quede un hueco vacío bajo el botón. */
+.form-aviso{grid-column:1/-1;margin:14px 0 0;font-size:14.5px;line-height:1.55;
+  padding:12px 15px;border-radius:12px;font-weight:600}
+.form-aviso a{font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.form-aviso--error{background:rgba(224,122,62,.12);border:1px solid rgba(224,122,62,.4);color:var(--ivory)}
+.form-aviso--ok{background:rgba(122,190,120,.12);border:1px solid rgba(122,190,120,.4);color:var(--ivory)}
