@@ -417,8 +417,8 @@ p{margin:0}a{color:inherit}
 .how{background:var(--plum);color:var(--ivory);padding:clamp(80px,13vh,148px) 0;position:relative;overflow:hidden}
 .how .head{max-width:660px}
 .how .head h2{font-size:clamp(28px,4.2vw,46px);font-weight:600;margin-top:16px;max-width:17ch}
-.how .trust{margin-top:30px;color:var(--ivory-2);font-size:14.5px;font-weight:600;display:inline-flex;align-items:center;gap:9px}
-.how .trust::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.how .trust{margin-top:30px;color:var(--ivory-2);font-size:14.5px;font-weight:600;display:inline-flex;align-items:baseline;gap:9px;max-width:780px;line-height:1.55}
+.how .trust::before{content:'';width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--amber);transform:translateY(-2px)}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:clamp(42px,6vh,66px)}
 .step{background:rgba(244,237,228,.035);border-radius:20px;padding:26px 22px;position:relative;box-shadow:inset 0 1px 0 rgba(244,237,228,.08);transition:transform .34s var(--e-out),background .34s}
 .step:hover{transform:translateY(-6px);background:rgba(244,237,228,.06)}
