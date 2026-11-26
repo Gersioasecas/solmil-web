@@ -697,3 +697,12 @@ footer .tg{color:var(--amber-dp);font-weight:600}
 .form-aviso a{font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .form-aviso--error{background:rgba(224,122,62,.12);border:1px solid rgba(224,122,62,.4);color:var(--ivory)}
 .form-aviso--ok{background:rgba(122,190,120,.12);border:1px solid rgba(122,190,120,.4);color:var(--ivory)}
+
+/* ===== PIE LEGAL DISCRETO ===== */
+.flegal{background:transparent;padding:0;font-family:var(--body);font-size:12.5px;line-height:1.6;color:var(--ivory-2);margin-top:28px;width:100%}
+.flegal a,.legal .flegal a{color:var(--ivory-2);text-decoration:none;border-bottom:1px solid rgba(244,237,228,.35);transition:color .2s,border-color .2s}
+.flegal a:hover,.legal .flegal a:hover{color:var(--amber);border-color:var(--amber)}
+footer .flegal{margin-top:4px;padding-top:14px;border-top:1px solid var(--line-d)}
+.sec.light .flegal,.caps .flegal,.invite .flegal{color:var(--ink-2)}
+.sec.light .flegal a,.caps .flegal a,.invite .flegal a{color:var(--ink-2);border-bottom-color:rgba(36,21,40,.3)}
+.sec.light .flegal a:hover,.caps .flegal a:hover,.invite .flegal a:hover{color:var(--amber-dp);border-color:var(--amber-dp)}
