@@ -703,6 +703,8 @@ footer .tg{color:var(--amber-dp);font-weight:600}
 .flegal a,.legal .flegal a{color:var(--ivory-2);text-decoration:none;border-bottom:1px solid rgba(244,237,228,.35);transition:color .2s,border-color .2s}
 .flegal a:hover,.legal .flegal a:hover{color:var(--amber);border-color:var(--amber)}
 footer .flegal{margin-top:4px;padding-top:14px;border-top:1px solid var(--line-d)}
+footer .frazon{width:100%;margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--ivory-2)}
+footer .frazon b{color:var(--ivory);font-weight:600}
 .sec.light .flegal,.caps .flegal,.invite .flegal{color:var(--ink-2)}
 .sec.light .flegal a,.caps .flegal a,.invite .flegal a{color:var(--ink-2);border-bottom-color:rgba(36,21,40,.3)}
 .sec.light .flegal a:hover,.caps .flegal a:hover,.invite .flegal a:hover{color:var(--amber-dp);border-color:var(--amber-dp)}
