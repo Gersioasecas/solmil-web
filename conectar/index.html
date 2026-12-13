@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Conectar WhatsApp Business · SOLMIL</title>
+  <meta name="description" content="Conecta de forma segura tu cuenta de WhatsApp Business con SOLMIL Conecta.">
+  <style>
+    @font-face {
+      font-family: "Space Grotesk";
+      src: url("/assets/fonts/SpaceGrotesk-600.woff2") format("woff2");
+      font-weight: 600;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Manrope";
+      src: url("/assets/fonts/Manrope-400.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Manrope";
+      src: url("/assets/fonts/Manrope-700.woff2") format("woff2");
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    :root {
+      --color-plum-950: #160d22;
+      --color-plum-900: #1f122e;
+      --color-plum-800: #2a1a3d;
+      --color-amber-500: #f5a733;
+      --color-amber-600: #e5851b;
+      --color-ivory-50: #faf7f2;
+      --color-ivory-100: #f4ede4;
+      --color-white: #ffffff;
+      --color-ink-900: #241528;
+      --color-ink-700: #5b5064;
+      --color-line: #e5dce8;
+      --color-success-bg: #e8f6ee;
+      --color-success-ink: #145a32;
+      --color-error-bg: #fceceb;
+      --color-error-ink: #8a1c14;
+      --color-warn-bg: #fef5e6;
+      --color-warn-ink: #704500;
+      --surface-page: var(--color-ivory-50);
+      --surface-panel: var(--color-white);
+      --text-primary: var(--color-ink-900);
+      --text-secondary: var(--color-ink-700);
+      --action-bg: var(--color-amber-500);
+      --action-bg-hover: var(--color-amber-600);
+      --action-fg: var(--color-plum-950);
+      --font-display: "Space Grotesk", "Avenir Next", system-ui, sans-serif;
+      --font-body: "Manrope", "Helvetica Neue", Arial, sans-serif;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+      --space-7: 48px;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      background: var(--surface-page);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: var(--space-3);
+      left: var(--space-3);
+      z-index: 10;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-sm);
+      background: var(--color-white);
+      color: var(--color-plum-900);
+      font-weight: 700;
+      transform: translateY(-180%);
+      transition: transform 160ms var(--ease-out);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .layout {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+    }
+
+    .brand-side {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100%;
+      padding: clamp(32px, 6vw, 80px);
+      overflow: hidden;
+      background: var(--color-plum-900);
+      color: var(--color-ivory-100);
+    }
+
+    .brand-side::after {
+      content: "";
+      position: absolute;
+      right: clamp(-140px, -9vw, -64px);
+      bottom: clamp(-180px, -12vw, -80px);
+      width: clamp(280px, 40vw, 600px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(244, 237, 228, 0.14);
+      border-radius: 50%;
+      box-shadow: 0 0 0 72px rgba(244, 237, 228, 0.035), 0 0 0 144px rgba(244, 237, 228, 0.02);
+      pointer-events: none;
+    }
+
+    .brand-lockup,
+    .brand-copy,
+    .brand-note {
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      color: var(--color-amber-500);
+      flex: none;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 25px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-copy {
+      max-width: 620px;
+      margin-block: clamp(72px, 14vh, 160px);
+    }
+
+    h1,
+    h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+
+    h1 {
+      max-width: 12ch;
+      font-size: clamp(42px, 6.8vw, 84px);
+      text-wrap: balance;
+    }
+
+    .lead {
+      max-width: 46ch;
+      margin: var(--space-5) 0 0;
+      color: rgba(244, 237, 228, 0.78);
+      font-size: clamp(20px, 1.5vw, 22px);
+    }
+
+    .brand-note {
+      max-width: 52ch;
+      margin: 0;
+      color: rgba(244, 237, 228, 0.62);
+      font-size: 16px;
+    }
+
+    .action-side {
+      display: flex;
+      align-items: center;
+      padding: clamp(24px, 6vw, 80px);
+      background: var(--surface-page);
+    }
+
+    .action-panel {
+      width: min(100%, 560px);
+      margin-inline: auto;
+    }
+
+    h2 {
+      max-width: 14ch;
+      font-size: clamp(32px, 4vw, 52px);
+      color: var(--color-plum-900);
+    }
+
+    .intro {
+      max-width: 52ch;
+      margin: var(--space-4) 0 var(--space-6);
+      color: var(--text-secondary);
+    }
+
+    .what-happens {
+      margin: 0 0 var(--space-6);
+      padding: 0;
+      border-top: 1px solid var(--color-line);
+      list-style: none;
+    }
+
+    .what-happens li {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: var(--space-3);
+      padding: var(--space-4) 0;
+      border-bottom: 1px solid var(--color-line);
+      color: var(--text-secondary);
+      font-size: 16px;
+    }
+
+    .check {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      color: var(--color-amber-600);
+    }
+
+    .primary-button {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 22px;
+      border: 0;
+      border-radius: var(--radius-md);
+      background: var(--action-bg);
+      color: var(--action-fg);
+      cursor: pointer;
+      font-weight: 700;
+      touch-action: manipulation;
+      transition: background-color 180ms ease, transform 140ms var(--ease-out), box-shadow 220ms var(--ease-out);
+    }
+
+    .primary-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.52;
+    }
+
+    .primary-button:focus-visible {
+      outline: 3px solid var(--color-plum-800);
+      outline-offset: 3px;
+    }
+
+    .primary-button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .primary-button:hover:not(:disabled) {
+        background: var(--action-bg-hover);
+        box-shadow: 0 12px 24px rgba(31, 18, 46, 0.14);
+      }
+    }
+
+    .status {
+      display: grid;
+      grid-template-columns: 12px 1fr;
+      gap: var(--space-3);
+      min-height: 72px;
+      margin-top: var(--space-4);
+      padding: var(--space-4);
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-md);
+      background: var(--surface-panel);
+      color: var(--text-secondary);
+      font-size: 16px;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      margin-top: 6px;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+    }
+
+    .status[data-state="ready"] {
+      color: var(--text-secondary);
+    }
+
+    .status[data-state="working"] {
+      background: var(--color-warn-bg);
+      color: var(--color-warn-ink);
+    }
+
+    .status[data-state="working"] .status-dot {
+      border-top-color: transparent;
+      animation: spin 700ms linear infinite;
+    }
+
+    .status[data-state="success"] {
+      border-color: rgba(20, 90, 50, 0.28);
+      background: var(--color-success-bg);
+      color: var(--color-success-ink);
+    }
+
+    .status[data-state="warning"] {
+      border-color: rgba(181, 108, 0, 0.34);
+      background: var(--color-warn-bg);
+      color: var(--color-warn-ink);
+    }
+
+    .status[data-state="error"],
+    .status[data-state="cancelled"] {
+      border-color: rgba(138, 28, 20, 0.24);
+      background: var(--color-error-bg);
+      color: var(--color-error-ink);
+    }
+
+    .status-title {
+      display: block;
+      font-weight: 700;
+    }
+
+    .status-detail {
+      display: block;
+      margin-top: 2px;
+    }
+
+    .connection-details {
+      margin: var(--space-4) 0 0;
+      padding: var(--space-4) 0 0;
+      border-top: 1px solid rgba(20, 90, 50, 0.2);
+    }
+
+    .connection-details dt {
+      color: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .connection-details dd {
+      margin: 2px 0 var(--space-3);
+      font-weight: 700;
+    }
+
+    .privacy-note {
+      margin: var(--space-4) 0 0;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 820px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .brand-side {
+        min-height: auto;
+        padding: 28px 22px 40px;
+      }
+
+      .brand-copy {
+        margin-block: 56px 40px;
+      }
+
+      h1 {
+        font-size: clamp(40px, 13vw, 64px);
+      }
+
+      .action-side {
+        align-items: flex-start;
+        padding: 48px 22px 64px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conectar">Ir a la conexión</a>
+  <main class="layout">
+    <section class="brand-side" aria-labelledby="page-title">
+      <div class="brand-lockup" aria-label="SOLMIL Conecta">
+        <svg class="brand-mark" viewBox="224 166 238 234" role="img" aria-label="Símbolo de SOLMIL">
+          <g transform="matrix(1,0,0,-1,0,768)" fill="currentColor">
+            <path d="M235.803 548.509C228.963 541.667 228.963 530.575 235.803 523.734L289.017 470.522C292.438 467.101 296.919 465.39 301.404 465.39 305.886 465.39 310.369 467.101 313.789 470.522 320.631 477.362 320.631 488.453 313.789 495.294L260.576 548.509C257.157 551.928 252.673 553.639 248.19 553.639 243.706 553.639 239.224 551.928 235.803 548.509"/>
+            <path d="M289.017 495.294 235.803 442.081C228.963 435.241 228.963 424.148 235.803 417.307 239.224 413.887 243.707 412.177 248.19 412.177 252.673 412.177 257.156 413.887 260.576 417.307L313.789 470.522C320.631 477.362 320.631 488.453 313.789 495.294 310.37 498.715 305.886 500.424 301.404 500.424 296.921 500.424 292.437 498.715 289.017 495.294"/>
+            <path d="M373.739 495.294C366.898 488.453 366.898 477.362 373.739 470.522L426.952 417.307C433.793 410.467 444.884 410.467 451.726 417.307 458.566 424.148 458.566 435.241 451.726 442.081L398.512 495.294C395.091 498.715 390.609 500.426 386.125 500.426 381.642 500.426 377.159 498.715 373.739 495.294"/>
+            <path d="M426.952 548.509 373.739 495.294C366.898 488.453 366.898 477.362 373.739 470.522 380.579 463.68 391.671 463.68 398.512 470.522L451.726 523.734C458.566 530.575 458.566 541.667 451.726 548.509 448.303 551.928 443.822 553.638 439.339 553.638 434.856 553.638 430.373 551.928 426.952 548.509"/>
+            <path d="M331.378 452.933 278.164 399.72C271.323 392.88 271.323 381.788 278.164 374.946 285.006 368.105 296.097 368.105 302.937 374.946L356.151 428.161C359.572 431.581 361.283 436.063 361.283 440.546 361.283 445.029 359.572 449.512 356.151 452.933 352.731 456.354 348.247 458.064 343.764 458.064 339.282 458.064 334.797 456.354 331.378 452.933"/>
+            <path d="M331.378 452.933C324.536 446.093 324.536 435.001 331.378 428.161L384.591 374.946C391.432 368.105 402.523 368.105 409.365 374.946 412.784 378.367 414.494 382.851 414.494 387.334 414.494 391.817 412.784 396.299 409.365 399.72L356.151 452.933C352.731 456.354 348.247 458.064 343.764 458.064 339.282 458.064 334.797 456.354 331.378 452.933"/>
+            <path d="M384.591 590.87 331.378 537.655C327.957 534.235 326.246 529.753 326.246 525.269 326.246 520.786 327.957 516.303 331.378 512.882 338.218 506.041 349.31 506.041 356.151 512.882L409.365 566.095C416.205 572.936 416.205 584.028 409.365 590.87 405.944 594.289 401.461 596 396.977 596 392.495 596 388.011 594.289 384.591 590.87"/>
+            <path d="M278.164 590.87C274.744 587.447 273.033 582.964 273.033 578.482 273.033 573.999 274.744 569.516 278.164 566.095L331.378 512.882C338.218 506.041 349.31 506.041 356.151 512.882 362.992 519.723 362.992 530.815 356.151 537.655L302.937 590.87C299.518 594.289 295.034 596 290.551 596 286.068 596 281.585 594.289 278.164 590.87"/>
+          </g>
+        </svg>
+        <span class="brand-name">SOLMIL Conecta</span>
+      </div>
+
+      <div class="brand-copy">
+        <h1 id="page-title">Tu atención sigue en tus manos.</h1>
+        <p class="lead">Conecta el número que ya usas en el iPhone con la plataforma de SOLMIL, sin quitar la app ni activar respuestas automáticas.</p>
+      </div>
+
+      <p class="brand-note">Esta prueba habilita la recepción técnica de eventos. Tu equipo conserva WhatsApp Business y decide cada mensaje.</p>
+    </section>
+
+    <section class="action-side" id="conectar" aria-labelledby="action-title">
+      <div class="action-panel">
+        <h2 id="action-title">Conecta tu cuenta de negocio</h2>
+        <p class="intro">Meta abrirá una ventana para confirmar el portafolio, el número y los permisos. Revisa que aparezca <strong>+52 229 616 2742</strong>.</p>
+
+        <ul class="what-happens" aria-label="Qué ocurrirá">
+          <li>
+            <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>La app de WhatsApp Business permanece instalada y disponible.</span>
+          </li>
+          <li>
+            <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>SOLMIL recibe webhooks firmados, pero no responde como bot.</span>
+          </li>
+          <li>
+            <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>El código temporal se canjea de inmediato y nunca se muestra ni se guarda aquí.</span>
+          </li>
+        </ul>
+
+        <button class="primary-button" id="connect-button" type="button" data-config-id="" disabled>
+          Conectar WhatsApp Business
+        </button>
+
+        <div class="status" id="status" data-state="working" role="status" aria-live="polite" aria-atomic="true">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div>
+            <span class="status-title" id="status-title">Preparando conexión</span>
+            <span class="status-detail" id="status-detail">Verificando la configuración segura de esta página.</span>
+            <dl class="connection-details" id="connection-details" hidden>
+              <dt>Cuenta</dt>
+              <dd id="connected-name"></dd>
+              <dt>Número</dt>
+              <dd id="connected-number"></dd>
+            </dl>
+          </div>
+        </div>
+        <p class="privacy-note">SOLMIL no guarda el código de autorización en el navegador ni lo escribe en la consola.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const APP_ID = "1674915220850992";
+    const GRAPH_VERSION = "v27.0";
+    const META_ORIGINS = new Set([
+      "https://www.facebook.com",
+      "https://web.facebook.com"
+    ]);
+    const FINISH_EVENTS = new Set([
+      "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING",
+      "FINISH"
+    ]);
+    const STATUS_POLL_INTERVAL_MS = 1000;
+    const STATUS_POLL_TIMEOUT_MS = 10 * 60 * 1000;
+    const MAX_STATUS_POLLS = 600;
+
+    const button = document.getElementById("connect-button");
+    const statusBox = document.getElementById("status");
+    const statusTitle = document.getElementById("status-title");
+    const statusDetail = document.getElementById("status-detail");
+    const details = document.getElementById("connection-details");
+    const connectedName = document.getElementById("connected-name");
+    const connectedNumber = document.getElementById("connected-number");
+    const query = new URLSearchParams(window.location.search);
+
+    let apiBase = "";
+    let configId = "";
+    let sdkReady = false;
+    let attemptGeneration = 0;
+    let activeAttempt = null;
+    let lastEvent = null;
+    let codeSent = false;
+    let connectionDone = false;
+    let terminalState = "";
+    let statusTimer = 0;
+    let attemptDeadlineTimer = 0;
+    let statusPollCount = 0;
+
+    function setStatus(state, title, detail) {
+      statusBox.dataset.state = state;
+      statusTitle.textContent = title;
+      statusDetail.textContent = detail;
+      details.hidden = state !== "success";
+    }
+
+    function isCurrentAttempt(attempt) {
+      return Boolean(attempt) && activeAttempt === attempt && attempt.generation === attemptGeneration;
+    }
+
+    function isAttemptOpen(attempt) {
+      return isCurrentAttempt(attempt) && terminalState === "";
+    }
+
+    function clearStatusTimer() {
+      if (statusTimer) window.clearTimeout(statusTimer);
+      statusTimer = 0;
+    }
+
+    function clearAttemptTimers() {
+      clearStatusTimer();
+      if (attemptDeadlineTimer) window.clearTimeout(attemptDeadlineTimer);
+      attemptDeadlineTimer = 0;
+    }
+
+    function startAttemptDeadline(attempt) {
+      attemptDeadlineTimer = window.setTimeout(() => {
+        if (!isAttemptOpen(attempt)) return;
+        endAttemptForRestart(
+          attempt,
+          "La autorización no terminó a tiempo",
+          "Reinicia el alta con el botón para obtener un código nuevo."
+        );
+      }, STATUS_POLL_TIMEOUT_MS);
+    }
+
+    function endAttemptForRestart(attempt, title, detail) {
+      if (!isAttemptOpen(attempt)) return;
+      terminalState = "error";
+      clearAttemptTimers();
+      attempt.controller.abort();
+      activeAttempt = null;
+      button.disabled = false;
+      setStatus("error", title, detail || "Reinicia el alta con el botón.");
+    }
+
+    function randomSession() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      const bytes = new Uint8Array(16);
+      window.crypto.getRandomValues(bytes);
+      return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    function readApiBase(value) {
+      if (!value) return "";
+      try {
+        const url = new URL(value);
+        if (url.protocol !== "https:" || url.username || url.password || url.hash || url.search) {
+          return "";
+        }
+        const path = url.pathname.replace(/\/+$/, "");
+        return url.origin + (path === "/" ? "" : path);
+      } catch (_error) {
+        return "";
+      }
+    }
+
+    function refreshReadiness() {
+      if (terminalState) return;
+      configId = (query.get("config") || button.dataset.configId || "").trim();
+      apiBase = readApiBase(query.get("api") || "");
+      if (!/^\d+$/.test(configId)) {
+        button.disabled = true;
+        setStatus("error", "Falta la configuración de Meta", "Abre la liga preparada por SOLMIL con el parámetro config.");
+        return;
+      }
+      if (!apiBase) {
+        button.disabled = true;
+        setStatus("error", "Falta el receptor seguro", "Abre la liga preparada por SOLMIL con una URL api que use HTTPS.");
+        return;
+      }
+      if (!sdkReady) {
+        button.disabled = true;
+        setStatus("working", "Preparando conexión", "Cargando la ventana segura de Meta.");
+        return;
+      }
+      button.disabled = false;
+      setStatus("ready", "Listo para conectar", "Ten a la mano el iPhone donde está WhatsApp Business.");
+    }
+
+    async function readResponse(response, requireConnectionData) {
+      let data;
+      try {
+        data = await response.json();
+      } catch (_error) {
+        throw new Error("El receptor devolvió una respuesta inválida; no se confirmó la conexión.");
+      }
+      const isObject = data && typeof data === "object" && !Array.isArray(data);
+      if (response.ok && isObject && data.ok === false && data.pending === true) {
+        return data;
+      }
+      if (!response.ok || !isObject || data.ok !== true) {
+        const detail = isObject && typeof data.error === "string" ? data.error : "";
+        throw new Error(detail || "El receptor no confirmó la conexión.");
+      }
+      if (requireConnectionData) {
+        const requiredIds = [data.waba_id, data.phone_number_id, data.numero];
+        const hasRequiredIds = requiredIds.every((value) => typeof value === "string" && value.trim());
+        if (!hasRequiredIds || typeof data.is_on_biz_app !== "boolean") {
+          throw new Error("La respuesta no contiene los datos que acreditan la conexión.");
+        }
+      }
+      return data;
+    }
+
+    async function postJson(path, payload, attempt) {
+      if (attempt && !isAttemptOpen(attempt)) return null;
+      const response = await fetch(apiBase + path, {
+        method: "POST",
+        mode: "cors",
+        cache: "no-store",
+        credentials: "omit",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload),
+        signal: attempt ? attempt.controller.signal : undefined
+      });
+      const result = await readResponse(response, path === "/canje" || path === "/evento");
+      return attempt && !isAttemptOpen(attempt) ? null : result;
+    }
+
+    async function getStatus(attempt) {
+      if (!isAttemptOpen(attempt)) return null;
+      const response = await fetch(apiBase + "/estado?sesion=" + encodeURIComponent(attempt.sessionId), {
+        method: "GET",
+        mode: "cors",
+        cache: "no-store",
+        credentials: "omit",
+        signal: attempt.controller.signal
+      });
+      const result = await readResponse(response, true);
+      return isAttemptOpen(attempt) ? result : null;
+    }
+
+    function applyConnectionResult(result, attempt) {
+      if (!result || !isAttemptOpen(attempt)) return;
+      terminalState = "success";
+      connectionDone = true;
+      clearAttemptTimers();
+      connectedName.textContent = result.nombre || "WhatsApp Business";
+      connectedNumber.textContent = result.numero;
+      button.disabled = true;
+      if (result.is_on_biz_app === true) {
+        setStatus("success", "WhatsApp Business conectado", "El número quedó suscrito y Meta confirmó que la app del iPhone continúa activa.");
+      } else {
+        setStatus("warning", "Coexistencia no confirmada", "Meta conectó el número, pero no confirmó que WhatsApp Business del iPhone siga activa. No continúes con la prueba hasta revisarlo.");
+      }
+    }
+
+    function scheduleStatusPoll(attempt) {
+      if (!isAttemptOpen(attempt) || connectionDone || statusTimer) return;
+      if (
+        statusPollCount >= MAX_STATUS_POLLS ||
+        Date.now() - attempt.startedAt >= STATUS_POLL_TIMEOUT_MS
+      ) {
+        endAttemptForRestart(
+          attempt,
+          "La autorización no terminó a tiempo",
+          "Reinicia el alta con el botón para obtener un código nuevo."
+        );
+        return;
+      }
+      const timerId = window.setTimeout(async () => {
+        if (!isAttemptOpen(attempt)) return;
+        if (statusTimer === timerId) statusTimer = 0;
+        if (
+          statusPollCount >= MAX_STATUS_POLLS ||
+          Date.now() - attempt.startedAt >= STATUS_POLL_TIMEOUT_MS
+        ) {
+          endAttemptForRestart(
+            attempt,
+            "La autorización no terminó a tiempo",
+            "Reinicia el alta con el botón para obtener un código nuevo."
+          );
+          return;
+        }
+        statusPollCount += 1;
+        try {
+          const result = await getStatus(attempt);
+          if (!result || !isAttemptOpen(attempt)) return;
+          if (result.pending) {
+            scheduleStatusPoll(attempt);
+          } else {
+            applyConnectionResult(result, attempt);
+          }
+        } catch (error) {
+          if (!isAttemptOpen(attempt)) return;
+          endAttemptForRestart(
+            attempt,
+            "No se completó la conexión",
+            (error && error.name === "AbortError")
+              ? "Reinicia el alta con el botón."
+              : (error.message || "Reinicia el alta con el botón.")
+          );
+        }
+      }, STATUS_POLL_INTERVAL_MS);
+      statusTimer = timerId;
+    }
+
+    async function exchangeCode(code, attempt) {
+      if (!isAttemptOpen(attempt)) return;
+      codeSent = true;
+      setStatus("working", "Terminando conexión", "Validando el número y suscribiendo los eventos seguros.");
+      const payload = {code: code, sesion: attempt.sessionId};
+      if (lastEvent) payload.evento = lastEvent;
+      try {
+        const result = await postJson("/canje", payload, attempt);
+        if (!result || !isAttemptOpen(attempt)) return;
+        if (result.pending) {
+          setStatus("working", "Autorización recibida", "Esperando la confirmación final de Meta para validar el portafolio.");
+          scheduleStatusPoll(attempt);
+        } else {
+          applyConnectionResult(result, attempt);
+        }
+      } catch (error) {
+        if (!isAttemptOpen(attempt)) return;
+        endAttemptForRestart(
+          attempt,
+          "No se completó la conexión",
+          error.message || "Reinicia el alta con la liga preparada por SOLMIL."
+        );
+      }
+    }
+
+    async function sendLateEvent(eventData, attempt) {
+      if (!isAttemptOpen(attempt)) return;
+      try {
+        const result = await postJson(
+          "/evento",
+          {sesion: attempt.sessionId, evento: eventData},
+          attempt
+        );
+        if (!result || !isAttemptOpen(attempt)) return;
+        if (result.pending) {
+          scheduleStatusPoll(attempt);
+        } else {
+          applyConnectionResult(result, attempt);
+        }
+      } catch (error) {
+        if (!isAttemptOpen(attempt) || connectionDone) return;
+        endAttemptForRestart(
+          attempt,
+          "Falta registrar el resultado",
+          error.message || "Reinicia el alta con el botón."
+        );
+      }
+    }
+
+    window.addEventListener("message", (event) => {
+      if (!META_ORIGINS.has(event.origin)) return;
+      const attempt = activeAttempt;
+      if (!isAttemptOpen(attempt)) return;
+      let data = event.data;
+      if (typeof data === "string") {
+        try {
+          data = JSON.parse(data);
+        } catch (_error) {
+          return;
+        }
+      }
+      if (!data || data.type !== "WA_EMBEDDED_SIGNUP") return;
+      if (!FINISH_EVENTS.has(data.event) && data.event !== "CANCEL" && data.event !== "ERROR") return;
+
+      lastEvent = data;
+      if (codeSent) void sendLateEvent(data, attempt);
+      if (connectionDone) return;
+
+      if (data.event === "CANCEL") {
+        terminalState = "cancelled";
+        clearAttemptTimers();
+        attempt.controller.abort();
+        activeAttempt = null;
+        button.disabled = false;
+        setStatus("cancelled", "Conexión cancelada", "No se realizó ningún cambio. Puedes volver a intentarlo cuando estés listo.");
+      } else if (data.event === "ERROR") {
+        const message = data.data && data.data.error_message
+          ? data.data.error_message
+          : "Meta reportó un error durante el alta.";
+        endAttemptForRestart(attempt, "Meta no pudo completar el alta", message);
+      } else if (!codeSent) {
+        setStatus("working", "Alta confirmada", "Esperando el código temporal para terminar la conexión.");
+      }
+    });
+
+    window.fbAsyncInit = function () {
+      window.FB.init({appId: APP_ID, version: GRAPH_VERSION, xfbml: false});
+      sdkReady = true;
+      refreshReadiness();
+    };
+
+    button.addEventListener("click", () => {
+      if (button.disabled || !sdkReady || !window.FB) return;
+      if (activeAttempt) activeAttempt.controller.abort();
+      clearAttemptTimers();
+      attemptGeneration += 1;
+      const attempt = Object.freeze({
+        generation: attemptGeneration,
+        sessionId: randomSession(),
+        startedAt: Date.now(),
+        controller: new AbortController()
+      });
+      activeAttempt = attempt;
+      terminalState = "";
+      startAttemptDeadline(attempt);
+      lastEvent = null;
+      codeSent = false;
+      connectionDone = false;
+      statusPollCount = 0;
+      button.disabled = true;
+      setStatus("working", "Conexión en proceso", "Completa los pasos en la ventana de Meta sin cerrar la pantalla final.");
+      window.FB.login((response) => {
+        if (!isAttemptOpen(attempt)) return;
+        const code = response && response.authResponse ? response.authResponse.code : "";
+        if (code) {
+          void exchangeCode(code, attempt);
+          return;
+        }
+        if (!lastEvent || !FINISH_EVENTS.has(lastEvent.event)) {
+          terminalState = "cancelled";
+          clearAttemptTimers();
+          attempt.controller.abort();
+          activeAttempt = null;
+          button.disabled = false;
+          setStatus("cancelled", "No se recibió autorización", "Puedes volver a intentarlo; no se guardó ningún código.");
+        } else {
+          endAttemptForRestart(
+            attempt,
+            "Falta terminar en Meta",
+            "Vuelve a iniciar y pulsa Finalizar en la última pantalla para recibir el código temporal."
+          );
+        }
+      }, {
+        config_id: configId,
+        response_type: "code",
+        override_default_response_type: true,
+        extras: {version: "v5"}
+      });
+    });
+
+    refreshReadiness();
+  </script>
+  <script id="meta-sdk" async defer crossorigin="anonymous" src="https://connect.facebook.net/es_LA/sdk.js"></script>
+  <script>
+    document.getElementById("meta-sdk").addEventListener("error", function () {
+      if (terminalState) return;
+      sdkReady = false;
+      button.disabled = true;
+      setStatus("error", "No se pudo cargar Meta", "Revisa tu conexión a internet y vuelve a cargar esta página.");
+    });
+  </script>
+</body>
+</html>
